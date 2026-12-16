@@ -115,6 +115,7 @@ function shipbubble_get_checkout_orders(): array
         $products['data'][$cart_item_key]['price'] = $data->get_price();
         $products['data'][$cart_item_key]['type'] = $data->get_type();
         $products['data'][$cart_item_key]['name'] = $data->get_name();
+        $products['data'][$cart_item_key]['sku'] = (string) $data->get_sku();
         $products['data'][$cart_item_key]['weight'] = $weight;
         $products['data'][$cart_item_key]['length'] = $data->get_length();
         $products['data'][$cart_item_key]['width'] = $data->get_width();
@@ -334,6 +335,9 @@ function shipbubble_regenerate_rate_token($order, $shipment, $reason = '')
             $items['data'][$i]['price'] = $product->get_price();
             $items['data'][$i]['type'] = $product->get_type();
             $items['data'][$i]['name'] = $product->get_name();
+            // Prefer the line's own product so a variation sends its own SKU.
+            $line_product = $value->get_product();
+            $items['data'][$i]['sku'] = (string) ($line_product ? $line_product->get_sku() : $product->get_sku());
             $items['data'][$i]['weight'] = $weight;
             $items['data'][$i]['length'] = $product->get_length();
             $items['data'][$i]['width'] = $product->get_width();

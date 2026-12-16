@@ -309,13 +309,21 @@ function shipbubble_get_shipping_rates(string $addressCode, array $products, $se
     $packages = array();
     $netWeight = 0;
     foreach ($products['data'] as $item) {
-        $packages[] = array(
+        $package = array(
             'name' => $item['name'],
             'description' => strip_tags($item['description']),
             'unit_weight' => $item['weight'],
             'unit_amount' => $item['price'],
             'quantity' => (string) $item['quantity'],
         );
+
+        // Products without a SKU leave the field out rather than send an empty value.
+        $sku = trim((string) ($item['sku'] ?? ''));
+        if ('' !== $sku) {
+            $package['sku'] = $sku;
+        }
+
+        $packages[] = $package;
         $netWeight += ($item['weight'] * $item['quantity']);
     }
 
